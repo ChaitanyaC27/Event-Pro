@@ -17,24 +17,6 @@
       "specialRequest": "Please decor amazing wedding.",
       "budgetRange": "₹385,200 - ₹470,800",
       "id": 1
-    },
-    {
-      "fullName": "Axar Patel",
-      "email": "axar@gmail.com",
-      "contactNumber": "9876543201",
-      "eventType": "Engagement",
-      "decoration": "Advanced",
-      "catering": "Veg",
-      "thaliType": "Royal",
-      "peopleCount": "1000",
-      "music": "Live Band",
-      "photographer": "Yes",
-      "location": "Ahmedabad, Gujrat",
-      "date": "2026-04-15",
-      "time": "14:30",
-      "specialRequest": "Please decor like royal engagement.",
-      "budgetRange": "₹443,700 - ₹542,300",
-      "id": 2
     }
   ],
   "contacts": [],
@@ -50,6 +32,12 @@
       "email": "axar@gmail.com",
       "password": "Axar@1234",
       "id": 2
+    },
+    {
+      "name": "Chaitanya ",
+      "email": "chaitanyapotbhare40@gmail.com",
+      "password": "1234",
+      "id": 3
     }
   ]
 }

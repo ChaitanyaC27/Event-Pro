@@ -3,13 +3,14 @@ import axios from "axios";
 import Swal from "sweetalert2";
 import { motion } from "framer-motion";
 import { Link, useNavigate } from "react-router-dom";
-import { UserContext } from "./UserContext"; // adjust path to your context
+import { UserContext } from "./UserContext"; 
 
 const BookingsCards = () => {
   const { user } = useContext(UserContext);
   const [bookings, setBookings] = useState([]);
   const navigate = useNavigate();
 
+  // Redirect if not logged in
   useEffect(() => {
     if (!user) {
       Swal.fire({
@@ -17,11 +18,7 @@ const BookingsCards = () => {
         html: "You must be <strong>logged in</strong> to view My Bookings.",
         icon: "warning",
         confirmButtonText: "Login",
-        backdrop: `
-          rgba(0,0,0,0.7)
-          left top
-          no-repeat
-        `,
+        backdrop: `rgba(0,0,0,0.75)`,
         allowOutsideClick: false,
         allowEscapeKey: false,
       }).then(() => {
@@ -30,11 +27,22 @@ const BookingsCards = () => {
     }
   }, [user, navigate]);
 
+  // Fetch bookings and filter based on user
   const fetchBookings = async () => {
-    if (!user) return; // prevent fetch if not logged in
+    if (!user) return;
     try {
       const res = await axios.get("http://localhost:3000/bookings");
-      setBookings(res.data);
+
+      let filteredBookings = res.data;
+
+      // If not Admin → show only logged-in user bookings
+      if (user?.role !== "Admin") {
+        filteredBookings = filteredBookings.filter(
+          (b) => b.email === user.email
+        );
+      }
+
+      setBookings(filteredBookings);
     } catch (error) {
       Swal.fire("❌ Error", "Cannot load bookings", "error");
     }
@@ -44,10 +52,11 @@ const BookingsCards = () => {
     if (user) fetchBookings();
   }, [user]);
 
+  // Delete function
   const handleDelete = (id) => {
     Swal.fire({
       title: "Delete Booking?",
-      text: "This cannot be undone",
+      text: "Are you sure you want to delete this booking permanently?",
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#f0ad4e",
@@ -62,7 +71,7 @@ const BookingsCards = () => {
     });
   };
 
-  if (!user) return null; // don't render if user is not logged in
+  if (!user) return null;
 
   return (
     <section
@@ -72,7 +81,7 @@ const BookingsCards = () => {
         overflow: "hidden",
       }}
     >
-      {/* Floating Background Circles */}
+      {/* Floating Soft Circles */}
       <motion.div
         className="position-absolute rounded-circle bg-warning"
         style={{
@@ -107,7 +116,9 @@ const BookingsCards = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
         >
-          <h2 className="fw-bold text-warning display-5">Your Bookings</h2>
+          <h2 className="fw-bold text-warning display-5">
+            {user?.role === "Admin" ? "All Bookings" : "Your Bookings"}
+          </h2>
           <div
             className="mx-auto my-2"
             style={{
@@ -117,7 +128,11 @@ const BookingsCards = () => {
               borderRadius: "5px",
             }}
           ></div>
-          <p className="text-dark mt-2">All your upcoming events at a glance</p>
+          <p className="text-dark mt-2">
+            {user?.role === "Admin"
+              ? "Manage all scheduled events"
+              : "All your upcoming events in one place"}
+          </p>
         </motion.div>
 
         <div className="row justify-content-center g-4">
@@ -143,37 +158,38 @@ const BookingsCards = () => {
                     transition: "transform 0.3s",
                   }}
                 >
-                  {/* Name & Email */}
                   <div className="text-center mb-3">
                     <h5 className="fw-bold text-success">{b.fullName}</h5>
-                    <span className="text-dark px-3 py-1 mt-1 fw-bold">{b.email}</span>
+                    <span className="text-dark fw-bold px-3 py-1">
+                      {b.email}
+                    </span>
                   </div>
 
-                  {/* Services */}
+                  {/* Service Details */}
                   <div className="p-3 mb-2 rounded bg-primary bg-opacity-10">
-                    <p className="mb-1"><strong>Event:</strong> {b.eventType}</p>
-                    <p className="mb-1"><strong>Decoration:</strong> {b.decoration}</p>
-                    <p className="mb-1"><strong>Catering:</strong> {b.catering}</p>
+                    <p><strong>Event:</strong> {b.eventType}</p>
+                    <p><strong>Decoration:</strong> {b.decoration}</p>
+                    <p><strong>Catering:</strong> {b.catering}</p>
+
                     {b.catering !== "No" && (
                       <>
-                        <p className="mb-1"><strong>Thali:</strong> {b.thaliType}</p>
-                        <p className="mb-1"><strong>People:</strong> {b.peopleCount}</p>
+                        <p><strong>Thali:</strong> {b.thaliType}</p>
+                        <p><strong>People:</strong> {b.peopleCount}</p>
                       </>
                     )}
-                    <p className="mb-1"><strong>Music:</strong> {b.music}</p>
-                    <p className="mb-1"><strong>Photographer:</strong> {b.photographer || "—"}</p>
+                    <p><strong>Music:</strong> {b.music}</p>
+                    <p><strong>Photographer:</strong> {b.photographer || "—"}</p>
                   </div>
 
-                  {/* Budget + Location + Date/Time */}
-                  <div className="p-3 mb-2 rounded text-center bg-warning bg-opacity-10">
-                    <p className="mb-1"><strong>Budget:</strong> {b.budgetRange}</p>
-                    <p className="mb-1"><strong>Location:</strong> {b.location}</p>
-                    <p className="mb-1"><strong>Date & Time:</strong> {b.date} — {b.time}</p>
+                  {/* Other Info */}
+                  <div className="p-3 mb-2 rounded bg-warning bg-opacity-10 text-center">
+                    <p><strong>Budget:</strong> {b.budgetRange}</p>
+                    <p><strong>Location:</strong> {b.location}</p>
+                    <p><strong>Date & Time:</strong> {b.date} — {b.time}</p>
                   </div>
 
-                  {/* Special Requests */}
                   <div className="p-3 mb-3 rounded bg-danger bg-opacity-10">
-                    <p className="mb-0"><strong>Special Requests / Notes:</strong> {b.specialRequest || "—"}</p>
+                    <p><strong>Notes:</strong> {b.specialRequest || "—"}</p>
                   </div>
 
                   {/* Buttons */}
@@ -196,7 +212,9 @@ const BookingsCards = () => {
               </motion.div>
             ))
           ) : (
-            <h5 className="text-center text-muted mt-4">No bookings found</h5>
+            <h5 className="text-center text-muted mt-4">
+              No bookings found.
+            </h5>
           )}
         </div>
       </div>
